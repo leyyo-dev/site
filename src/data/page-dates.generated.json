@@ -14,8 +14,8 @@
     "/api-docs/": {
       "title": "OpenAPI and AsyncAPI documents",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1797996120
+      "updated": "2026-12-28",
+      "at": 1798463965
     },
     "/asserts/": {
       "title": "Asserts",
@@ -38,8 +38,8 @@
     "/brokers/": {
       "title": "Message brokers",
       "published": "2026-11-22",
-      "updated": "2026-12-26",
-      "at": 1798273745
+      "updated": "2026-12-28",
+      "at": 1798472617
     },
     "/bucket/": {
       "title": "Object storage",
@@ -92,14 +92,14 @@
     "/cli-reference/": {
       "title": "Reference: every command",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796281977
+      "updated": "2026-12-28",
+      "at": 1798463965
     },
     "/cli/": {
       "title": "Overview",
       "published": "2026-11-22",
-      "updated": "2026-12-04",
-      "at": 1796331786
+      "updated": "2026-12-28",
+      "at": 1798463965
     },
     "/cloud/": {
       "title": "Cloud credentials",
@@ -122,8 +122,8 @@
     "/common-mistakes/": {
       "title": "Common mistakes",
       "published": "2026-11-22",
-      "updated": "2026-12-27",
-      "at": 1798330656
+      "updated": "2026-12-28",
+      "at": 1798475811
     },
     "/config/": {
       "title": "Config",
@@ -236,8 +236,8 @@
     "/editor/": {
       "title": "Editor support",
       "published": "2026-11-22",
-      "updated": "2026-12-27",
-      "at": 1798322062
+      "updated": "2026-12-28",
+      "at": 1798455803
     },
     "/email/": {
       "title": "E-mail",
@@ -248,8 +248,8 @@
     "/entity/": {
       "title": "Entities",
       "published": "2026-11-25",
-      "updated": "2026-12-26",
-      "at": 1798277262
+      "updated": "2026-12-28",
+      "at": 1798455803
     },
     "/environment-keys/": {
       "title": "Environment keys",
@@ -266,8 +266,8 @@
     "/error-classes/": {
       "title": "Errors",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798118736
+      "updated": "2026-12-28",
+      "at": 1798472617
     },
     "/error-reports/": {
       "title": "Error reports",
@@ -281,6 +281,12 @@
       "updated": "2026-11-27",
       "at": 1795730087
     },
+    "/feature-map/": {
+      "title": "Feature map",
+      "published": "2026-12-29",
+      "updated": "2026-12-29",
+      "at": 1798499369
+    },
     "/file-downloads/": {
       "title": "File downloads",
       "published": "2026-11-27",
@@ -290,8 +296,8 @@
     "/flow-engine/": {
       "title": "Flow engine",
       "published": "2026-11-26",
-      "updated": "2026-12-02",
-      "at": 1796216889
+      "updated": "2026-12-28",
+      "at": 1798475811
     },
     "/footprint/": {
       "title": "Install footprint",
@@ -314,8 +320,8 @@
     "/glossary/": {
       "title": "Glossary",
       "published": "2026-11-27",
-      "updated": "2026-12-23",
-      "at": 1797987588
+      "updated": "2026-12-28",
+      "at": 1798472617
     },
     "/graphdb/": {
       "title": "Graph databases",
@@ -338,20 +344,20 @@
     "/handlers/": {
       "title": "Handlers and middleware",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1798057719
+      "updated": "2026-12-28",
+      "at": 1798463965
     },
     "/health-metrics-traces/": {
       "title": "Health, metrics and traces",
       "published": "2026-11-22",
-      "updated": "2026-12-04",
-      "at": 1796336575
+      "updated": "2026-12-28",
+      "at": 1798455803
     },
     "/history/": {
       "title": "Record history",
       "published": "2026-11-25",
-      "updated": "2026-12-26",
-      "at": 1798275671
+      "updated": "2026-12-28",
+      "at": 1798475811
     },
     "/host-root-files/": {
       "title": "Host-root files",
@@ -368,14 +374,26 @@
     "/http-server/": {
       "title": "HTTP server",
       "published": "2026-11-22",
-      "updated": "2026-12-26",
-      "at": 1798289753
+      "updated": "2026-12-28",
+      "at": 1798463965
     },
     "/hub/": {
       "title": "The hub",
       "published": "2026-11-22",
       "updated": "2026-12-26",
       "at": 1798272643
+    },
+    "/i18n-by-fqn/": {
+      "title": "i18n by FQN",
+      "published": "2026-12-28",
+      "updated": "2026-12-28",
+      "at": 1798455803
+    },
+    "/i18n-client/": {
+      "title": "The i18n client",
+      "published": "2026-12-28",
+      "updated": "2026-12-28",
+      "at": 1798455803
     },
     "/iam/": {
       "title": "Security",
@@ -434,8 +452,8 @@
     "/locales/": {
       "title": "Languages and locales",
       "published": "2026-11-25",
-      "updated": "2026-11-25",
-      "at": 1795564768
+      "updated": "2026-12-28",
+      "at": 1798455803
     },
     "/locks/": {
       "title": "Distributed locks",
@@ -464,8 +482,8 @@
     "/manifest/": {
       "title": "The manifest of a package",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798093140
+      "updated": "2026-12-28",
+      "at": 1798463965
     },
     "/measured-abort/": {
       "title": "Measured: The client leaves mid-request",
@@ -543,7 +561,7 @@
       "title": "Measured: The first minute of a serverless function",
       "published": "2026-12-07",
       "updated": "2026-12-27",
-      "at": 1798393985
+      "at": 1798394060
     },
     "/measured-history/": {
       "title": "Measured: The history of a record",
@@ -770,14 +788,14 @@
     "/of-functions/": {
       "title": "The ...Of functions",
       "published": "2026-12-03",
-      "updated": "2026-12-27",
-      "at": 1798378565
+      "updated": "2026-12-28",
+      "at": 1798472617
     },
     "/orm/": {
       "title": "ORM adapters",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798109923
+      "updated": "2026-12-28",
+      "at": 1798455803
     },
     "/outbox-sagas/": {
       "title": "Outbox and sagas",
@@ -800,14 +818,14 @@
     "/package-status/": {
       "title": "Package status",
       "published": "2026-11-25",
-      "updated": "2026-12-27",
-      "at": 1798378565
+      "updated": "2026-12-28",
+      "at": 1798475811
     },
     "/packages/": {
       "title": "Packages",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798107791
+      "updated": "2026-12-28",
+      "at": 1798455803
     },
     "/payments/": {
       "title": "Payments",
@@ -950,8 +968,8 @@
     "/sms/": {
       "title": "SMS",
       "published": "2026-11-22",
-      "updated": "2026-11-27",
-      "at": 1795787756
+      "updated": "2026-12-28",
+      "at": 1798472617
     },
     "/sql/": {
       "title": "SQL",
@@ -962,8 +980,8 @@
     "/standards/": {
       "title": "Standards the code follows",
       "published": "2026-11-22",
-      "updated": "2026-12-17",
-      "at": 1797540539
+      "updated": "2026-12-28",
+      "at": 1798472617
     },
     "/state-machines/": {
       "title": "State machines",
@@ -974,8 +992,8 @@
     "/stereotype-catalog/": {
       "title": "Stereotype catalog",
       "published": "2026-11-25",
-      "updated": "2026-12-24",
-      "at": 1798107791
+      "updated": "2026-12-28",
+      "at": 1798455803
     },
     "/stereotypes/": {
       "title": "Stereotypes and FQNs",
@@ -998,8 +1016,8 @@
     "/templates/": {
       "title": "Templates",
       "published": "2026-11-25",
-      "updated": "2026-12-26",
-      "at": 1798271537
+      "updated": "2026-12-28",
+      "at": 1798455803
     },
     "/test-containers/": {
       "title": "Test containers",
@@ -1019,12 +1037,6 @@
       "updated": "2026-11-25",
       "at": 1795564768
     },
-    "/i18n-by-fqn/": {
-      "title": "i18n by FQN",
-      "published": "2026-11-22",
-      "updated": "2026-12-26",
-      "at": 1798311835
-    },
     "/timeseries/": {
       "title": "Time series databases",
       "published": "2026-11-22",
@@ -1036,12 +1048,6 @@
       "published": "2026-11-27",
       "updated": "2026-12-26",
       "at": 1798304240
-    },
-    "/i18n-client/": {
-      "title": "The i18n client",
-      "published": "2026-11-25",
-      "updated": "2026-12-26",
-      "at": 1798272643
     },
     "/tutorial-entities/": {
       "title": "Tutorial: bikes as entities",
@@ -1076,8 +1082,8 @@
     "/tutorial-rentals/": {
       "title": "Tutorial: a rental service",
       "published": "2026-11-25",
-      "updated": "2026-12-23",
-      "at": 1798000373
+      "updated": "2026-12-28",
+      "at": 1798455803
     },
     "/tutorial-security/": {
       "title": "Tutorial: security",

@@ -521,6 +521,7 @@ await bikeMachine.transition({ from: 'available', to: 'rented', doc: bike, paylo
         code: `// src/repair/ticket.service.ts
 import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, Repo } from '@leyyo/entity';
+import { ENTITY_OUTBOX_COLLECTION } from '@leyyo/entity/outbox';
 import { RecordStoreHost, recordStores } from '@leyyo/record';
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { stateMachines } from '@leyyo/flow-fsm';
@@ -570,7 +571,7 @@ await tickets.update(id, { state: started.to }, {
 });
 
 // what the relay will send once the transaction is committed
-const outbox = await recordStores.get().collection('outbox').find({ isConsistent: true });
+const outbox = await recordStores.get().collection(ENTITY_OUTBOX_COLLECTION).find({ isConsistent: true });
 const topics = outbox.map((r) => r.value['topic']);
 out('topics', topics);
 await app.stop(); // hide`,
@@ -682,6 +683,7 @@ out('overdue', { state: overdue.to, trigger: overdue.trigger });`,
         code: `// src/rentals/rental-bike.ts
 import { defineLiteral, defineNamespace, Field } from '@leyyo/core';
 import { Entity, Repo } from '@leyyo/entity';
+import { ENTITY_OUTBOX_COLLECTION } from '@leyyo/entity/outbox';
 import { RecordStoreHost, recordStores } from '@leyyo/record';
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { entityMachines } from '@leyyo/flow-entity';
@@ -710,7 +712,7 @@ out('state', bike.state);
 
 // what the other services will hear, in order
 out('topic', bikes.topic);
-const outbox = await recordStores.get().collection('outbox').find({ isConsistent: true });
+const outbox = await recordStores.get().collection(ENTITY_OUTBOX_COLLECTION).find({ isConsistent: true });
 const moves = outbox.map((r) => r.value).filter((e) => e['topic'] === bikes.topic).map((e) => e['data']);
 out('moves', moves);
 await app.stop(); // hide`,
@@ -775,6 +777,7 @@ import { defineLiteral, defineNamespace, Field } from '@leyyo/core';
 import { delayedJobs, type DelayedJobFinished } from '@leyyo/delayed';
 import { DelayedRecords } from '@leyyo/delayed-records';
 import { Entity, Repo } from '@leyyo/entity';
+import { ENTITY_OUTBOX_COLLECTION } from '@leyyo/entity/outbox';
 import { RecordStoreHost, recordStores } from '@leyyo/record';
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { entityMachines } from '@leyyo/flow-entity';
@@ -827,7 +830,7 @@ out('b-17', { state: lapsed.state, customer: lapsed.customer });
 
 await delayedJobs.runDue(hoursLater(25));
 await settle(3); // hide
-const outbox = await recordStores.get().collection('outbox').find({ isConsistent: true });
+const outbox = await recordStores.get().collection(ENTITY_OUTBOX_COLLECTION).find({ isConsistent: true });
 const timeoutEvents = outbox.map((r) => r.value).filter((e) => String(e['topic']).endsWith('-lapsed') || String(e['topic']).endsWith('-overdue'));
 out('events', timeoutEvents.map((e) => ({ topic: e['topic'], data: e['data'] })));
 out('skipped', finished.filter((job) => job.outcome === 'skipped'));

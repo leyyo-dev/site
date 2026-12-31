@@ -251,7 +251,8 @@ export const DATA_TERMS: readonly GlossaryTerm[] = [
   },
   {
     term: 'cursor',
-    meaning: 'A position in a result that the next page continues from.',
+    meaning:
+      'A position in a result that the next page continues from; for a reader of a change feed, the date it kept.',
     href: '/sql/',
   },
   {

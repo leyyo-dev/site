@@ -122,9 +122,9 @@
       "parent": "leyyo.core.InternalServerError",
       "status": 500,
       "isInherited": true,
-      "message": "Secret {{secret}} of {{store}} has no text, number or boolean field {{field}}",
+      "message": "Secret {{secretName}} of {{store}} has no text, number or boolean field {{field}}",
       "params": [
-        "secret",
+        "secretName",
         "store",
         "field"
       ]
@@ -136,9 +136,9 @@
       "parent": "leyyo.core.ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "Secret {{secret}} of {{store}} cannot be read",
+      "message": "Secret {{secretName}} of {{store}} cannot be read",
       "params": [
-        "secret",
+        "secretName",
         "store"
       ]
     },
@@ -149,9 +149,9 @@
       "parent": "leyyo.core.GatewayTimeoutError",
       "status": 504,
       "isInherited": true,
-      "message": "Secret {{secret}} of {{store}} was not read within {{timeoutMs}} ms",
+      "message": "Secret {{secretName}} of {{store}} was not read within {{timeoutMs}} ms",
       "params": [
-        "secret",
+        "secretName",
         "store",
         "timeoutMs"
       ]
@@ -44322,9 +44322,9 @@
       "status": 500,
       "isInherited": true,
       "parent": "leyyo.core.InternalServerError",
-      "message": "Secret {{secret}} of {{store}} has no text, number or boolean field {{field}}",
+      "message": "Secret {{secretName}} of {{store}} has no text, number or boolean field {{field}}",
       "params": [
-        "secret",
+        "secretName",
         "store",
         "field"
       ]
@@ -44340,9 +44340,9 @@
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
-      "message": "Secret {{secret}} of {{store}} cannot be read",
+      "message": "Secret {{secretName}} of {{store}} cannot be read",
       "params": [
-        "secret",
+        "secretName",
         "store"
       ]
     },
@@ -44367,9 +44367,9 @@
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
-      "message": "Secret {{secret}} of {{store}} was not read within {{timeoutMs}} ms",
+      "message": "Secret {{secretName}} of {{store}} was not read within {{timeoutMs}} ms",
       "params": [
-        "secret",
+        "secretName",
         "store",
         "timeoutMs"
       ]

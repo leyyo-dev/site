@@ -18,7 +18,7 @@
       "signature": "(key: string) => string | undefined",
       "doc": "The page of a developer error or warning key on the leyyo site.",
       "file": "workspaces/core/src/errors/base.error.ts",
-      "line": 784
+      "line": 809
     },
     {
       "name": "addressOf",
@@ -28,7 +28,7 @@
       "signature": "(key: string) => string | undefined",
       "doc": "The page of a developer error or warning key on the leyyo site.",
       "file": "workspaces/core/src/errors/base.error.ts",
-      "line": 784
+      "line": 809
     },
     {
       "name": "afterOf",
@@ -538,7 +538,7 @@
       "signature": "(userId: string) => Promise<number>",
       "doc": "Ends every session of a user in every attached store.",
       "file": "workspaces/session/src/sessions.ts",
-      "line": 327
+      "line": 330
     },
     {
       "name": "destroyOf",
@@ -648,7 +648,7 @@
       "signature": "(word: string, listing: Listing, installed: ReadonlySet<string>) => string | undefined",
       "doc": "Why a listing is empty, for a note beside it.",
       "file": "workspaces/manifest/src/listing.ts",
-      "line": 106
+      "line": 109
     },
     {
       "name": "endOf",
@@ -688,7 +688,7 @@
       "signature": "(owner: AnyClass, metadata: DecoratorMetadataObject) => AnyClass | undefined",
       "doc": "The entity a field of `owner` belongs to.",
       "file": "workspaces/base/src/meta.ts",
-      "line": 293
+      "line": 296
     },
     {
       "name": "entriesOf",
@@ -1088,7 +1088,7 @@
       "signature": "(engine: () => FqnEngine | undefined) => EditorEntry",
       "doc": "The FQN features with the engine `engine` answers.",
       "file": "workspaces/ts/src/fqn-editor.ts",
-      "line": 389
+      "line": 349
     },
     {
       "name": "genericsOf",
@@ -1298,7 +1298,7 @@
       "signature": "(owner: AnyClass) => string[]",
       "doc": "The id paths of an owner that need an index, e.g.",
       "file": "workspaces/base/src/graph.ts",
-      "line": 93
+      "line": 98
     },
     {
       "name": "injectSiteOf",
@@ -1388,7 +1388,7 @@
       "signature": "(secret: string) => Promise<string>",
       "doc": "The id of a key, as signatures carry it.",
       "file": "workspaces/core/src/hook/hub-signing.ts",
-      "line": 174
+      "line": 183
     },
     {
       "name": "keyOf",
@@ -1598,7 +1598,7 @@
       "signature": "(name: string) => LogLevel",
       "doc": "The level of a logger name.",
       "file": "workspaces/core/src/log/logger.ts",
-      "line": 1127
+      "line": 1131
     },
     {
       "name": "levelOf",
@@ -1618,7 +1618,7 @@
       "signature": "(name: string) => LogLevel",
       "doc": "The level of a logger name.",
       "file": "workspaces/core/src/log/logger.ts",
-      "line": 1127
+      "line": 1131
     },
     {
       "name": "lineOf",
@@ -1648,7 +1648,7 @@
       "signature": "(word: string, manifests: readonly Manifest[], options?: ListOptions) => Listing | undefined",
       "doc": "The listing of `word` (`error`, `config`, `route`...",
       "file": "workspaces/manifest/src/listing.ts",
-      "line": 573
+      "line": 639
     },
     {
       "name": "localeOf",
@@ -2082,6 +2082,16 @@
     },
     {
       "name": "of",
+      "call": "packageSbom.of",
+      "package": "@leyyo/build",
+      "repo": "cli-mono",
+      "signature": "(dir: string) => PackageSbomDocument",
+      "doc": "The SBOM of the package in `dir` as `write` would write it.",
+      "file": "workspaces/build/src/sbom.ts",
+      "line": 91
+    },
+    {
+      "name": "of",
       "call": "readmeLists.of",
       "package": "@leyyo/build",
       "repo": "cli-mono",
@@ -2108,7 +2118,7 @@
       "signature": "(ctx: HandlerContext) => Session",
       "doc": "The session of the call of `ctx`.",
       "file": "workspaces/session/src/sessions.ts",
-      "line": 311
+      "line": 314
     },
     {
       "name": "of",
@@ -2142,6 +2152,16 @@
     },
     {
       "name": "of",
+      "call": "fieldDefaults.of",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(field: string, env: string, initial: string) => FieldDefault",
+      "doc": "The default `initial` gives the field `field` of the environment key `env`.",
+      "file": "workspaces/manifest/src/field-defaults.ts",
+      "line": 16
+    },
+    {
+      "name": "of",
       "call": "i18nDefinitions.of",
       "package": "@leyyo/cli-manifest",
       "repo": "cli-mono",
@@ -2158,7 +2178,7 @@
       "signature": "(manifest: Manifest) => ManifestSummary",
       "doc": "The summary of a manifest.",
       "file": "workspaces/manifest/src/manifest-summary.ts",
-      "line": 29
+      "line": 35
     },
     {
       "name": "of",
@@ -2172,13 +2192,13 @@
     },
     {
       "name": "of",
-      "call": "projectLayout.of",
-      "package": "@leyyo/cli-manifest",
+      "call": "manifestDigest.of",
+      "package": "@leyyo/cli-sync",
       "repo": "cli-mono",
-      "signature": "(dir: string) => LayoutPaths",
-      "doc": "The paths `leyyo extract` writes in `dir`.",
-      "file": "workspaces/manifest/src/project-layout.ts",
-      "line": 39
+      "signature": "(manifest: object) => string",
+      "doc": "`sha256:<hex>` of the manifest as canonical JSON (RFC 8785).",
+      "file": "workspaces/sync/src/manifest-digest.ts",
+      "line": 9
     },
     {
       "name": "of",
@@ -2505,10 +2525,10 @@
       "call": "typeWidgets.of",
       "package": "@leyyo/doc",
       "repo": "doc-mono",
-      "signature": "(fqn: string) => readonly [WidgetType, ...WidgetType[]] | undefined",
+      "signature": "(fqn: string) => readonly [WidgetName, ...WidgetName[]] | undefined",
       "doc": "The widgets of a type.",
       "file": "workspaces/base/src/type-widgets.ts",
-      "line": 19
+      "line": 20
     },
     {
       "name": "of",
@@ -2528,7 +2548,7 @@
       "signature": "(cls: AnyClass) => EntityDefinition",
       "doc": "The definition of an entity class.",
       "file": "workspaces/base/src/meta.ts",
-      "line": 308
+      "line": 311
     },
     {
       "name": "of",
@@ -2828,7 +2848,17 @@
       "signature": "(previous: unknown, next: unknown) => WriteOperation | undefined",
       "doc": "The operation a change of a field is.",
       "file": "workspaces/base/src/field-access.ts",
-      "line": 329
+      "line": 342
+    },
+    {
+      "name": "optionsOf",
+      "call": "widgetTypes.optionsOf",
+      "package": "@leyyo/doc",
+      "repo": "doc-mono",
+      "signature": "(name: WidgetName) => readonly string[]",
+      "doc": "The keys of the options a widget reads.",
+      "file": "workspaces/base/src/widget-types.ts",
+      "line": 32
     },
     {
       "name": "optionsOf",
@@ -2916,7 +2946,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "signature": "(entity: string) => readonly ParentOwner[]",
-      "doc": "The parent fields of the repositories of this service that may name a record of `entity` and act on its deletion (`onDelete` other than `keep`).",
+      "doc": "The parent fields of the repositories of this service that may name a record of `entity` and are deleted with it (`onDelete.",
       "file": "workspaces/base/src/polymorphic-parents.ts",
       "line": 50
     },
@@ -3138,7 +3168,7 @@
       "signature": "(dir: string) => SummaryProblem | undefined",
       "doc": "Whether the written summary of the package in `dir` is the one of its written manifest.",
       "file": "workspaces/manifest/src/manifest-summary.ts",
-      "line": 41
+      "line": 47
     },
     {
       "name": "problemOf",
@@ -3378,7 +3408,7 @@
       "signature": "() => HubSigningKeys",
       "doc": "The keys of what services send up.",
       "file": "workspaces/core/src/hook/hub-signing.ts",
-      "line": 143
+      "line": 152
     },
     {
       "name": "requestOf",
@@ -3568,7 +3598,7 @@
       "signature": "(cls: AnyClass) => ReadonlyMap<string, FieldRules>",
       "doc": "The rules of every field of the class that has some, by field name.",
       "file": "workspaces/base/src/field-access.ts",
-      "line": 315
+      "line": 319
     },
     {
       "name": "sampleOf",
@@ -3686,7 +3716,7 @@
       "signature": "(fields: string | undefined, use: \"list\" | \"one\") => readonly string[] | undefined",
       "doc": "The paths a caller's `fields` asks for (the leyyo rule `pag.2`), for `select` of `list` and `pick`.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 1673
+      "line": 1723
     },
     {
       "name": "shapeClassOf",
@@ -3916,7 +3946,7 @@
       "signature": "(cls: AnyClass) => readonly string[]",
       "doc": "The system fields `@Entity` declared on `cls`, for the input DTOs made from an entity class, which leave them out (the repository writes them).",
       "file": "workspaces/base/src/decorators.ts",
-      "line": 489
+      "line": 493
     },
     {
       "name": "tagOf",
@@ -3966,7 +3996,7 @@
       "signature": "(manifest: Manifest) => string",
       "doc": "The text of the file.",
       "file": "workspaces/manifest/src/manifest-summary.ts",
-      "line": 31
+      "line": 37
     },
     {
       "name": "textOf",
@@ -4026,7 +4056,7 @@
       "signature": "(header: string | undefined) => string | undefined",
       "doc": "The token of an authorization header value (`Bearer <token>`), or `undefined`.",
       "file": "workspaces/jwt/src/jwt-security-provider.ts",
-      "line": 242
+      "line": 243
     },
     {
       "name": "topicNameOf",
@@ -4086,7 +4116,7 @@
       "signature": "(cls: AnyClass, options?: UiOptions) => UiDescriptor",
       "doc": "The UI descriptor of a DTO.",
       "file": "workspaces/base/src/ui.ts",
-      "line": 763
+      "line": 794
     },
     {
       "name": "unitOf",
@@ -4196,7 +4226,7 @@
       "signature": "(cls: AnyClass, caller?: AccessCaller) => (field: string) => boolean",
       "doc": "Whether the caller (the active call's when not given) may see each field of the class.",
       "file": "workspaces/core/src/auth/auth.ts",
-      "line": 181
+      "line": 189
     },
     {
       "name": "viewerOf",
@@ -4206,7 +4236,7 @@
       "signature": "(cls: AnyClass, caller: AccessCaller) => (field: string) => boolean",
       "doc": "Whether the caller may see each field of the class, the rules read once.",
       "file": "workspaces/core/src/auth/auth.ts",
-      "line": 134
+      "line": 142
     },
     {
       "name": "viewerOf",
@@ -4216,7 +4246,7 @@
       "signature": "(cls: AnyClass, caller?: AccessCaller) => (field: string) => boolean",
       "doc": "Whether the caller may see each field of the class, the rules read once.",
       "file": "workspaces/base/src/field-access.ts",
-      "line": 322
+      "line": 335
     },
     {
       "name": "viewOf",
@@ -4226,7 +4256,7 @@
       "signature": "(doc: T) => Promise<EntityDocument>",
       "doc": "One view with its refs filled.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 4566
+      "line": 4932
     },
     {
       "name": "viewOf",

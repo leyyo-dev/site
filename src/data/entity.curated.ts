@@ -1309,6 +1309,26 @@ entityLoops.add(new EntityTrash({ tombstones: [search] }));`,
     nest: 'Nothing built in: a cron job of your own deletes the soft-deleted rows, and nobody deletes the markers of a search index.',
   },
   {
+    id: 'holds',
+    level: 'scale',
+    principles: ['fail-fast', 'privacy-by-design'],
+    label: 'Records held back from deletion',
+    summary:
+      "Deleted orders are purged after minutes. Then a court asks for some of them. The central application places a hold on them; while it stands, `purgeTrash` leaves them and `remove` answers `RecordHeldError` (423). They may still be changed and marked deleted (`recordHolds` of `@leyyo/entity` 2.0.168).\n\nTurn it on with `{ \"leyyo.entity.RecordHoldSettings\": { \"canHoldFromHub\": true } }`; it is off by default and needs a transport on the hub of `@leyyo/core`.\n\n```ts\n// hold.changed, sent by the central application\n{ placed: { id: 'h1', case: 'suit-1', entity: 'velo.sales.Order', ids: ['o1'], by: 'u1' } }\n{ released: { case: 'suit-1' } } // every hold of the case; { hold: 'h1' } for one\n```\n\n- Without `ids` a hold is on every record of the entity; `isolation` narrows it (`{ tenant: 't1' }`).\n- Each hold counts by itself: a record of two cases stays held until both are released.\n- **Until the holds are known, nothing is removed for good.** `remove` answers `RecordHoldsUnknownError` (503), and a purge asks for the list again first and waits for another round when the center does not answer.\n- A pod that was cut off may miss a hold until the next purge asks for the list; a `remove` in between does not see it.\n- When the record a held one belongs to is removed, the held one is marked deleted instead and purged after the release.\n- Placing and releasing go to the audit trail (`record.hold`, `record.release`), told by one pod. The error never names the case.\n- `recordHolds.isHeld(entity, id, isolation)` asks in code; `recordHolds.list(entity)` lists them.",
+    examples: [],
+    nest: 'A flag of your own that every delete and every purge job has to check, set by a script; nothing stops a delete that forgot it.',
+  },
+  {
+    id: 'erasure',
+    level: 'scale',
+    principles: ['privacy-by-design', 'single-source'],
+    label: 'The erasure of a person: @DataSubject',
+    summary:
+      "A customer asks for the erasure of their data. It lies in twelve entities of four services, and the invoices must stay by law. `@DataSubject` says in each entity whose record it is and what an erasure does to it; `erasure.run` (`@leyyo/entity` 2.0.168), or the central application, does it in every service and gets a report:\n\n```ts\n// src/sales/customer.entity.ts\n@Entity('velo.sales.Customer')\nclass Customer {\n  @Field('leyyo.core.PlainText')\n  @DataSubject({ onErase: 'remove' })\n  id!: string;\n}\n\n// src/sales/invoice.entity.ts\n@Entity('velo.sales.Invoice')\nclass Invoice {\n  @Field('leyyo.core.PlainText')\n  @DataSubject({ onErase: 'keep', of: 'velo.sales.Customer', reason: 'kept for 10 years by law' })\n  customerId!: string;\n}\n\nconst report = await erasure.run({ id: 'r1', entity: 'velo.sales.Customer', person: 'c1' });\n```\n\n| `onErase` | What happens |\n| --- | --- |\n| `remove` | the record is removed for good |\n| `anonymize` | the field that names the person and every `@Pii` one are cleared, also one that holds such a DTO |\n| `keep` | nothing; `reason` is needed and stands in every report |\n\n- A personal field that is required needs a value in `values` (`values: { email: 'erased@example.invalid' }`); without one the start fails with the line to write, so an anonymized record stays valid for its next update.\n- The report has, per entity, how many were removed and anonymized and what was left: `kept`, `held` (a hold stands) or `failed`, with ids. `isDone` is `false` while something is held or failed: run the same request again, it does only what is left.\n- **`unlinked` names the entities nobody looked into**: those that hold a `@Pii` field or a relation to the person and have no `@DataSubject`. A new entity with an email column is named in the next report.\n- What is no entity is added: `erasure.add('sessions', async (request) => ({ removed: 1, anonymized: 0, left: [] }))`.\n- `isolation` limits it to one tenant. It is a command of the system: the query filter and the field rules of a caller are not asked, so guard the route that calls it.\n- The copies follow: the caches are cleared, the search document and the lookups are written again, and the events of an erasure carry no old value (`isErasure: true`), so a reader that keeps a history forgets the record too. Not covered: values in events your own code writes, in logs, in backups, and in what a consumer outside stored.\n- From the central application: `{ \"leyyo.entity.ErasureSettings\": { \"canEraseFromHub\": true } }` (off by default). It sends `erasure.requested`, one pod of each service does the work, and the report goes up as `erasure.reported`; what every entity would do goes up at the start (`erasure.declared`). The report holds the person’s id: it is personal data.",
+    examples: [],
+    nest: 'A script per table that nobody updates when a new table gets an email column, and no report of what was kept and why.',
+  },
+  {
     id: 'unique',
     level: 'scale',
     label: 'Unique fields and codes',

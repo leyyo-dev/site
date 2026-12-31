@@ -242,7 +242,7 @@ import { ProtectEntity } from '@leyyo/protect-entity';
 
 // PROTECT_MASTER_KEYS=<openssl rand -base64 32>, from the secret store of the deployment
 // (a local .env on a developer machine, never committed)
-ProtectEntity.create().configure({ store: 'main' }).attach(); // store 'main', collection protection_keys`,
+ProtectEntity.create().configure({ store: 'main' }).attach(); // store 'main', collection leyyo_entity_protection_keys`,
         result:
           'At bootstrap the record stores open, then the ring is loaded from them (its first key made when the collection is empty); cookies, CSRF tokens, `@Encrypted` fields and signed links of the service are protected from then on.',
       },
@@ -434,7 +434,7 @@ masterKeys.use(
     level: 'scale',
     label: 'The keys in the record store',
     summary:
-      "`@leyyo/protect-entity` keeps the ring in the application's own database, next to its data: every key is a record of the entity `leyyo.protect.ProtectionKey` (`ProtectionKey`, its shape `ProtectionKeyRecord`: `id`, `madeAt`, `activatesAt`, `expiresAt`, `revokedAt`, `revokeReason`, `masterId`, `wrapped`), in any record store of `@leyyo/entity` (MongoDB, Couchbase, PostgreSQL, ...). `ProtectEntity.create().configure({ store, collection }).attach()` takes the record store by name (`main`) and the collection (`protection_keys`), and attaches the key store as `main`, the one the key ring reads (`ProtectEntity.create(name)` names it otherwise); `configure` is called once (`leyyo.protect.entity.configured`), before `attach` (`leyyo.protect.entity.not-configured`), and a name attached twice is `leyyo.protect.name-taken`. `attach` makes the repository of the keys, so `leyyo run entity.schema` plans the collection like any entity's. The record id is the key id, given by the ring (`ids: 'given'`), so two pods that make the same key insert the same id and the unique id lets one in: `insert` answers `false` instead of throwing, and that pod loads the other key. The key's own creation time is `madeAt`, since `createdAt` is the repository's: the record also carries the repository's `createdAt`, `createdBy`, `updatedAt` and `updatedBy`. The ring is read page by page with consistent reads, so a key written a moment ago by another pod is seen. `EntityKeyStoreHost` joins the lifecycle when the package is imported and orders the bootstrap: the record stores (`RecordStoreHost`) and the entity schema (`EntitySchemaHost`) come before the ring is loaded (`ProtectionHost`). The records have no soft delete: a key is never trashed.",
+      "`@leyyo/protect-entity` keeps the ring in the application's own database, next to its data: every key is a record of the entity `leyyo.protect.ProtectionKey` (`ProtectionKey`, its shape `ProtectionKeyRecord`: `id`, `madeAt`, `activatesAt`, `expiresAt`, `revokedAt`, `revokeReason`, `masterId`, `wrapped`), in any record store of `@leyyo/entity` (MongoDB, Couchbase, PostgreSQL, ...). `ProtectEntity.create().configure({ store, collection }).attach()` takes the record store by name (`main`) and the collection (`leyyo_entity_protection_keys`), and attaches the key store as `main`, the one the key ring reads (`ProtectEntity.create(name)` names it otherwise); `configure` is called once (`leyyo.protect.entity.configured`), before `attach` (`leyyo.protect.entity.not-configured`), and a name attached twice is `leyyo.protect.name-taken`. `attach` makes the repository of the keys, so `leyyo run entity.schema` plans the collection like any entity's. The record id is the key id, given by the ring (`ids: 'given'`), so two pods that make the same key insert the same id and the unique id lets one in: `insert` answers `false` instead of throwing, and that pod loads the other key. The key's own creation time is `madeAt`, since `createdAt` is the repository's: the record also carries the repository's `createdAt`, `createdBy`, `updatedAt` and `updatedBy`. The ring is read page by page with consistent reads, so a key written a moment ago by another pod is seen. `EntityKeyStoreHost` joins the lifecycle when the package is imported and orders the bootstrap: the record stores (`RecordStoreHost`) and the entity schema (`EntitySchemaHost`) come before the ring is loaded (`ProtectionHost`). The records have no soft delete: a key is never trashed.",
     examples: [
       {
         id: 'protect-entity-store',
@@ -456,7 +456,7 @@ await memory.connect();
 config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(32).toString('base64') })] });
 // hide-end
 // src/main.ts
-const store = ProtectEntity.create().configure({ store: 'main' }).attach(); // collection protection_keys
+const store = ProtectEntity.create().configure({ store: 'main' }).attach(); // collection leyyo_entity_protection_keys
 await keyRing.refresh(); // hide
 
 // Key 2 is due, and two pods try to store it at the same moment

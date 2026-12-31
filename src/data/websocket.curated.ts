@@ -822,6 +822,16 @@ await httpServer.close(); // hide`,
     nest: 'Nothing is prescribed: a gateway reads a token from the handshake in `handleConnection` (on plain ws from the query string) and a guard checks each message; a connection that never authenticates stays open, and pushes keep reaching it after its token expired.',
   },
   {
+    id: 'revoked',
+    level: 'scale',
+    principles: ['secure-by-default'],
+    label: 'A revoked session or token closes its sockets',
+    summary:
+      "An administrator ends a session, but its WebSocket stays open and keeps getting pushes until the token expires. When the central application revokes a session or a token (`revocations` of `@leyyo/security` 2.0.67, `SECURITY_CAN_REVOKE_FROM_HUB`), every pod closes the connections it opened with `WS_AUTH_CLOSE_CODE` and the reason `credentials revoked` (`@leyyo/websocket` 2.0.64), so no push reaches it any more. No relay is needed: every pod hears the revocation itself.\n\n- The connection knows its session from `caller.sessionId` and its token from the `jti` of the claims `@Authenticate` verified. A client that sent a new token in an `auth` message stays when only the old one is revoked.\n- One that is just opening, or whose handler runs, is closed after it.\n- A connection without verified credentials has neither, and stays.\n- Revoking the grants of a user (`grants`) closes nothing: the next check loads them again.\n- An application that ends sessions itself reports them on every pod with `revocationSignal.report({ kind: 'session', id: sid })` of `@leyyo/core` (2.0.329), after it made `isSessionRevoked` refuse them; otherwise the client only connects again. Code that keeps another call open listens with `revocationSignal.listen({ name, revoked: ({ kind, id }) => ... })`.\n- Only WebSocket connections are closed; an SSE route or another open HTTP stream is not.",
+    examples: [],
+    nest: 'Nothing built in: a gateway of your own keeps a map of sockets per session and closes them when an admin endpoint is called, on one pod only unless a pub/sub relays it.',
+  },
+  {
     id: 'live-calls',
     level: 'scale',
     principles: ['single-source', 'secure-by-default'],

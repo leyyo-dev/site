@@ -104,16 +104,14 @@
     },
     "config": {
       "sections": {
-        "secrets": [
+        "config-server": [
           "common-d1197"
         ],
         "sources": [
           "common-d1252"
         ],
-        "define": [
-          "common-d1254"
-        ],
-        "changes": [
+        "secrets": [
+          "common-d1254",
           "common-d1258"
         ]
       },
@@ -255,7 +253,7 @@
         "shutdown": [
           "common-d1241"
         ],
-        "process": [
+        "extensions": [
           "common-d1263"
         ]
       },

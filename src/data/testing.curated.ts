@@ -534,6 +534,16 @@ import { cacheSuite } from '@leyyo/cache-testing';`,
     nest: 'Nothing shared: each adapter of a library is tested by its own tests, if at all.',
   },
   {
+    id: 'memory-hub',
+    level: 'build',
+    principles: ['inversion-of-control'],
+    label: 'The central application in memory: MemoryHub',
+    summary:
+      "A service of Leyyo takes its settings from a central application over a hook transport (`hub.use(transport)` of `@leyyo/core`). `MemoryHub` of `@leyyo/common-testing` (2.0.0, a dev dependency, never of production code) is that application in memory, so a test runs the whole conversation without a server:\n\n```ts\n// test/config-change.test.ts\nconst central = MemoryHub.create();\ncentral.answer('config.values', () => ({ version: 3, config: { 'shop.orders': { pageSize: 30 } } }));\nhub.use(central.transport());\nawait hub.start();\n\nawait central.publish('config.values-changed', { version: 4, config: { 'shop.orders': { pageSize: 50 } } });\ncentral.sent; // what the service told: [{ channel: 'config.declared', data, service }, ...]\n```\n\n- The same transport serves every hook of the platform: `audit.hook(central.transport())`, `brokers.hook(...)`, `sourceHooks.hook(...)`, and the holds, erasures and revocations of the central application.\n- `transport(service?)` is a new instance (a pod) of a service; several pods in one test are several transports, since `hub` is one per process. `publish` reaches every `broadcast` listener and one `shared` listener per service, and answers how many got it.\n- `hold()` and `release('reversed')` let messages come late, or in the opposite order; `isDown = true` makes the hub unreachable.\n- What crosses is copied through JSON, as over a real transport: a `Date` arrives as a text, `undefined` not at all. A request nobody answers fails at once (`leyyo.common.testing.not-answered`), where a real transport waits until its time limit.\n- It signs nothing: publish what `hubSigning.sign(channel, data, keys)` makes. Connections, permissions and message sizes still need a test against a real server.",
+    examples: [],
+    nest: 'No counterpart: a test of a service that takes its settings from elsewhere mocks the client of that service by hand.',
+  },
+  {
     id: 'package-state',
     level: 'extend',
     label: 'A package of your own: one copy, its assets, a record put aside',

@@ -372,6 +372,16 @@ out('the headers of 200', getBike.responses['200'].headers);`,
     nest: '`@ApiProperty({ description, example, deprecated })` on every field, `@ApiOperation({ summary })` and `@ApiTags` on routes.',
   },
   {
+    id: 'own-widget',
+    level: 'extend',
+    principles: ['solid-o'],
+    label: 'A widget of your own in the UI descriptor',
+    summary:
+      "`@Widget` names the box a front end draws for a field (`x-leyyo.widget` in the schema, `UiProperty.widget` in the UI descriptor). Since `@leyyo/doc` 2.0.66 an application adds its own: register it once with the keys of the options it reads, and name it like any other:\n\n```ts\n// src/shop/widgets.ts, imported by the files of the DTOs: @Widget checks the name at once\nwidgetTypes.define('acme.rating', ['max', 'icon']);\n\n// src/shop/review.dto.ts\nimport './widgets.ts';\n\nclass ReviewDto {\n  @Widget({ type: 'acme.rating', options: { max: 5 } })\n  @Field('number')\n  score!: number;\n}\n```\n\n- The name has your namespace, a dot and a kebab-case name (`CustomWidgetType` of `@leyyo/doc-types` 2.0.17), so it never meets a widget leyyo adds later. `WidgetName` is either kind.\n- `leyyo.doc.invalid-widget` stops the start on a name without a namespace, one of the namespace `leyyo`, a name nobody defined, another option key, and a second definition with other options. A rule that names an unknown widget in `x-leyyo.widgets` is refused too; it was ignored before.\n- `typeWidgets.define`, the `x-leyyo.widgets` of a rule and an overlay take it too.\n- Leyyo carries the name and the options; the front end draws the box. The descriptor gives `fallbackWidget`, always a widget of leyyo and without the options, for a front end that does not know the new one.",
+    examples: [],
+    nest: 'No UI descriptor: a front end that draws forms from the OpenAPI document reads an `x-` extension of your own and agrees on its names by hand.',
+  },
+  {
     id: 'validators',
     principles: ['single-source'],
     level: 'scale',

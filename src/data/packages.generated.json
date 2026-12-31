@@ -877,6 +877,17 @@
           ]
         },
         {
+          "name": "@leyyo/cli-sync",
+          "description": "The contract of a server that leyyo sync registers with: the definitions and the manifests of packages, their digests and errors",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "sync",
+            "manifest",
+            "node-only"
+          ]
+        },
+        {
           "name": "@leyyo/cli-runner",
           "description": "The leyyo and leyyo-all commands of the leyyo command line",
           "type": "x-be-component",
@@ -1114,6 +1125,16 @@
             "i18n",
             "texts",
             "translation"
+          ]
+        },
+        {
+          "name": "@leyyo/common-testing",
+          "description": "The other side of the Leyyo hub and hooks in memory (MemoryHub), for tests without a server: a dev dependency, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "hub",
+            "testing"
           ]
         },
         {
@@ -2362,6 +2383,17 @@
             "http",
             "http-client",
             "ky"
+          ]
+        },
+        {
+          "name": "@leyyo/http-node",
+          "description": "The node:http provider of the Leyyo http-client area: the HTTP client of Node.js, without a library",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "http",
+            "http-client",
+            "node-http"
           ]
         },
         {
@@ -4437,6 +4469,18 @@
             "auth",
             "authentication",
             "api-key"
+          ]
+        },
+        {
+          "name": "@leyyo/security-audit",
+          "description": "The audit events of the Leyyo platform: who did what to which record and how it ended, handed over one way to the receivers of the application",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "security",
+            "audit",
+            "audit-trail",
+            "siem"
           ]
         },
         {

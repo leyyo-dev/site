@@ -12,6 +12,7 @@ export const COMMAND: CliCommand = {
     'leyyo sync --all [--dry-run | --check] [--url <server>]',
     'leyyo sync i18n --out <dir> [--languages en,tr]',
     'leyyo sync <kind> --out <file>',
+    'leyyo sync manifest [--dry-run] [--url <server>] [-w <workspace>]',
   ],
   details: [
     'A release defines things a server outside the service has to know: the texts a translator works on, the config fields an operator sets, the secrets a deployment must provide, and the enums, errors and schemas a portal or a client generator reads. `leyyo sync` tells that server, after the publish in the pipeline (`leyyo build`, `leyyo publish`, `leyyo sync --all`). Alone, `leyyo sync` lists the kinds.',
@@ -22,12 +23,14 @@ export const COMMAND: CliCommand = {
     'The address comes from `--url`, else `LEYYO_SYNC_URL`, else `"leyyo": { "sync": "https://..." }` of the root package.json: `https`, or `http` to this machine only. The token comes from `LEYYO_SYNC_TOKEN` alone, never from a flag that would stay in the shell’s history, and is never printed. A server that does not know a kind answers 404: an error when the kind was named, a warning with `--all`.',
     'The kind `schema` comes with `@leyyo/doc` (`leyyo add @leyyo/doc --dev`), which makes the schemas from the built code: without it the kind is an error when it was named and a warning with `--all`. A class, a literal or an error without an FQN is not registered, since the server finds each by its FQN.',
     "`leyyo sync i18n --out <dir> --languages en,tr` calls no server: it writes one file `{ version, name, type, data }` per catalog (`I18nCatalogFile` of `@leyyo/i18n`), with an empty text where none is known, for a translator to fill. `leyyo sync <kind> --out <file>` does the same for any other kind: the definitions as one JSON object by name, and no server is called (`leyyo sync schema --out schemas.json`: `{ kind: 'dto' | 'entity', schema }` by FQN). `--check` together with `--out` is refused.",
+    '`leyyo sync manifest` (2.0.208) publishes the built `dist/leyyo.manifest.json` of every workspace, libraries that never run too: one `PUT /leyyo/manifest/{package}/{version}` each, answered `created`, `same` or `conflict`. A conflict or a refused package fails the command at the end; the others still go. It runs alone, not with `--all` or another kind, takes only `--url`, `--dry-run` (no server is called) and `-w`, and refuses a package with uncommitted changes. Since 2.0.210 it sends the production dependencies as well, a CycloneDX snapshot read from the lockfile with a digest of its own (`dependencies: created | same`; `not-kept` from a server that keeps none, which is no failure), and refuses a lockfile with an open change. A running service names its manifest by `manifest.digest` of `dist/leyyo.summary.json`; see the manifest page.',
+    "With `i18n` each definition carries the text the code has, `source: { language: 'en', text }` (2.0.211): a text changed in the code makes the server mark its translations outdated, and what a person wrote stays. The first run after the upgrade shows every key with a text once as `~ (source)`. The contract of the server is `@leyyo/cli-sync`; see the manifest page.",
     'The words are singular, like every word of the CLI: `enum`, `error`, `schema`. A kind may come with a package of the project; `leyyo sync --help` lists them with the package of each.',
   ],
   options: [
     {
       name: '<kind>...',
-      does: '`i18n`, `config`, `secret`, `enum`, `error`, `schema`; several at once',
+      does: '`i18n`, `config`, `secret`, `enum`, `error`, `schema`; several at once. `manifest` runs alone',
     },
     {
       name: '--all',
@@ -99,6 +102,10 @@ export const COMMAND: CliCommand = {
     {
       href: '/i18n-client/',
       label: 'The text server and its client',
+    },
+    {
+      href: '/manifest/',
+      label: 'The manifest, and the manifests on a server',
     },
   ],
 };

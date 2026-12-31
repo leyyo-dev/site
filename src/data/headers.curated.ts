@@ -349,6 +349,26 @@ await app.stop(); // hide`,
     nest: 'Nothing built in: a middleware of your own calls ua-parser-js on `req.headers["user-agent"]` and puts the result on the request.',
   },
   {
+    id: 'device-id',
+    level: 'build',
+    principles: ['privacy-by-design'],
+    label: 'The same device again: Device-Id',
+    summary:
+      "A shop wants to tell a user that a new device signed in, or count the devices of a user. The user agent does not tell two phones of one model apart, and a session id changes at every sign-in. So the front end or the mobile app makes a UUID once, keeps it (`localStorage`, the app’s storage) and sends it with every call as `Device-Id`; `@CallerAgent` of `@leyyo/caller-agent` (2.0.17) checks it and writes `caller.deviceId`, readable anywhere in the call:\n\n```ts\n// in the browser, once\nconst id = localStorage.getItem('device-id') ?? crypto.randomUUID();\nlocalStorage.setItem('device-id', id);\n```\n\n- Any version of UUID is taken, in lower case; anything else is left out and the call goes on. Only a UUID: free text could be a name or a phone number.\n- It is personal data: masked in logs, and it never travels in `baggage`. Behind a gateway the `Caller` header carries it as `device-id`.\n- It proves nothing. A client can send any id and a cleared browser makes a new one, so use it to notice a new device, to count or to group, never to let somebody in.\n- A browser on another origin may send it only when CORS allows the header (`Device-Id`). `CALLER_AGENT_DEVICE_HEADER` names another header; empty reads none.",
+    examples: [],
+    nest: "A `@Headers('device-id')` parameter in each controller that needs it, passed down by hand; nobody checks its form, and it lands unmasked in the logs.",
+  },
+  {
+    id: 'tenant',
+    level: 'build',
+    principles: ['secure-by-default'],
+    label: 'caller.tenantId: the organization of the call',
+    summary:
+      '`caller.tenantId` (`@leyyo/caller` 2.0.27) is the organization (tenant) the call belongs to. Only a verified credential writes it, never a header: the claim named by `SECURITY_JWT_TENANT_CLAIM` (`@leyyo/security-jwt`), or `tenantId` of the verifier of an API key or a password. The response cache and the idempotency keys are kept apart by it without any wiring, and an audit event names it in `by.tenant`.\n\nA scheme of your own writes the identity it verified with `callerWriter.identify({ userId, clientId, actorId, tenantId })`. A field given as `undefined` is cleared, so nothing of a credential before it stays in the context. Like the other fields of the token, it stays in the service the call enters.',
+    examples: [],
+    nest: 'The tenant is read from the token in a guard and put on the request by hand; the cache and the idempotency store know nothing of it unless their keys are written to include it.',
+  },
+  {
     id: 'app-info',
     label: '@CallerApp: the app and its version',
     summary:

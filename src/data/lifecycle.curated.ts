@@ -448,7 +448,7 @@ spec:
     level: 'extend',
     label: 'An extension of the lifecycle',
     summary:
-      'A package that gives classes a role of its own (listeners of local events, scheduled jobs) does not ask the application to wire them: it adds a lifecycle extension at import. Its `bootstrap` runs at the bootstrap stage before the instances are created (to load what they need from a remote source; a throw fails the start), its `attach(container)` runs after the bootstrap hooks and takes what it needs from the container, and the function it returns detaches everything after the drain hooks. An extension added again by its name replaces the first, so a module loaded twice adds it once.',
+      'A package that gives classes a role of its own (listeners of local events, scheduled jobs) does not ask the application to wire them: it adds a lifecycle extension at import. Its `bootstrap` runs at the bootstrap stage before the instances are created (to load what they need from a remote source; a throw fails the start), its `attach(container)` runs after the bootstrap hooks and takes what it needs from the container, and the function it returns detaches everything after the drain hooks. An extension added again by its name replaces the first, so a module loaded twice adds it once. An extension with `isFirst: true` runs its `bootstrap` before those of the others, whatever the import order: it loads values the others may read, as the remote config of `@leyyo/app-config` does (`@leyyo/core` 2.0.332). The others keep the order they were first added in.',
     examples: [
       {
         id: 'lifecycle-extensions',

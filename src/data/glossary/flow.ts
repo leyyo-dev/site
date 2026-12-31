@@ -124,6 +124,18 @@ export const FLOW_TERMS: readonly GlossaryTerm[] = [
     href: '/outbox-sagas/#relay',
   },
   {
+    term: 'catch-up subscription',
+    meaning:
+      'A second way to a topic: a consumer that cannot listen reads the records by date from the producer’s change feed, from a little before the last date it kept (two records can share a date, a transaction may commit late), and stops once it listens again.',
+    href: '/outbox-sagas/',
+  },
+  {
+    term: 'change feed',
+    meaning:
+      'An endpoint that answers what changed by date, oldest first, with removed records marked as removed.',
+    href: '/outbox-sagas/',
+  },
+  {
     term: 'dual write',
     meaning:
       'Writing to two systems one after the other; sooner or later one happens without the other.',

@@ -251,6 +251,15 @@ const experimental = all.filter((p) => p.stability === 'experimental').length;
       application’s own SBOM; dev dependencies never reach it.
     </li>
     <li>
+      <strong>An empty list is right:</strong> a library whose only dependencies are peers has no
+      components, since its peers are not part of it.
+    </li>
+    <li>
+      <strong>Aliases and private registries:</strong> an alias (<code>npm:ms@2.0.0</code>) is
+      listed as the package it really is, and the user of a registry address is left out of the
+      tarball’s URL (<code>@leyyo/build</code> 2.0.97).
+    </li>
+    <li>
       <strong>Where the versions come from:</strong> the nearest <code>package-lock.json</code> (a
       monorepo’s lock at its root, workspaces followed through their links), else the installed{' '}
       <code>node_modules</code>.
@@ -272,6 +281,11 @@ const experimental = all.filter((p) => p.stability === 'experimental').length;
   <pre><code>npm run build             # rimraf dist, tsc, leyyo-build manifest, ...
 npx leyyo-build sbom      # in each package (or workspace) that is published
 npm publish               # a publish that does not build again</code></pre>
+  <p>
+    <code>packageSbom.of(dir)</code> gives the same document from code without writing it;{' '}
+    <code>leyyo sync manifest</code> sends it with the manifest, as described on the{' '}
+    <a href="/manifest/#server">manifest page</a>.
+  </p>
   <p>
     A publish tool that builds again before it publishes empties <code>dist</code>, and none of them
     runs the step yet; wiring it into them is still open.

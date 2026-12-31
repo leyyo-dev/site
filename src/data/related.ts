@@ -3828,6 +3828,11 @@ export const RELATIONS: readonly Relation[] = [
     about: 'the runtime floor, Node.js 24 and later, and what runs on an edge runtime already',
   },
   {
+    a: '/support-policy/',
+    b: '/manifest/#server',
+    about: 'the SBOM of a package (`packageSbom.of(dir)`), and the manifests a server keeps',
+  },
+  {
     a: '/tutorial-testing/',
     b: '/test-kit/#app',
     about:

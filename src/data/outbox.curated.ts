@@ -344,7 +344,7 @@ export const OUTBOX_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A record and its event, one write',
     summary:
-      'Saving a rental and then publishing "rental started" are two writes to two systems, and sooner or later one happens without the other: the pod dies between the two, the broker is down, or the save is rolled back after the publish went out. Then billing never hears of a rental, or hears of one that does not exist. The outbox closes that gap. A write of a repository of `@leyyo/entity` puts its events into the `outbox` collection of the same store, in the transaction of the record: the record and its events are written together or not at all, so an update refused on a stale revision (`RevisionConflictError`) adds no event either. A write leaves its lifecycle event (`{entity}.record-created`, `.record-updated`, `.record-trashed`, `.record-removed`) only when something reads it (since entity 2.0.129): leyyo’s own readers (a relation that marks or cascades, a feed, a stored rollup) are found by themselves, every other one is declared by the writing service with `entities.hook({ lifecycle: { events? } }, { models? })`, a reader in another service too. An attached relay alone is not a reader. A caller adds its own events with `events` on `insert` and `update`. Each event is keyed by the record’s URN and numbered within its write (`revision`, `seq`), so the events of one record keep their order. Nothing is published yet: the relay does that, after the write. Why it is built this way: the database already has a transaction and the broker cannot join it, so the event is written where the transaction is and sent afterwards. The cost is one outbox row per event something reads, in a transaction with the record; a write nothing reads the events of is its record alone, without a transaction (on PostgreSQL, over 1 000 writes: a create 1 statement instead of 4, an update 2 instead of 6). A trash needs a transaction, so a repository refuses a store without transactions the first time it uses it (`leyyo.entity.no-transactions`), never on a later write.',
+      'Saving a rental and then publishing "rental started" are two writes to two systems, and sooner or later one happens without the other: the pod dies between the two, the broker is down, or the save is rolled back after the publish went out. Then billing never hears of a rental, or hears of one that does not exist. The outbox closes that gap. A write of a repository of `@leyyo/entity` puts its events into the `leyyo_broker_outbox` collection of the same store (`ENTITY_OUTBOX_COLLECTION` of `@leyyo/entity/outbox`; `outbox` before `@leyyo/entity` 2.0.171), in the transaction of the record: the record and its events are written together or not at all, so an update refused on a stale revision (`RevisionConflictError`) adds no event either. A write leaves its lifecycle event (`{entity}.record-created`, `.record-updated`, `.record-trashed`, `.record-removed`) only when something reads it (since entity 2.0.129): leyyo’s own readers (a relation that marks or cascades, a feed, a stored rollup) are found by themselves, every other one is declared by the writing service with `entities.hook({ lifecycle: { events? } }, { models? })`, a reader in another service too. An attached relay alone is not a reader. A caller adds its own events with `events` on `insert` and `update`. Each event is keyed by the record’s URN and numbered within its write (`revision`, `seq`), so the events of one record keep their order. Nothing is published yet: the relay does that, after the write. Why it is built this way: the database already has a transaction and the broker cannot join it, so the event is written where the transaction is and sent afterwards. The cost is one outbox row per event something reads, in a transaction with the record; a write nothing reads the events of is its record alone, without a transaction (on PostgreSQL, over 1 000 writes: a create 1 statement instead of 4, an update 2 instead of 6). A trash needs a transaction, so a repository refuses a store without transactions the first time it uses it (`leyyo.entity.no-transactions`), never on a later write.',
     examples: [
       {
         id: 'outbox-write',
@@ -356,6 +356,7 @@ export const OUTBOX_SECTIONS: readonly PiiSink[] = [
         code: `// src/rentals/rental.service.ts
 import { defineNamespace, Field } from '@leyyo/core';
 import { entities, Entity, Repo } from '@leyyo/entity';
+import { ENTITY_OUTBOX_COLLECTION } from '@leyyo/entity/outbox';
 import { recordStores } from '@leyyo/record';
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -376,7 +377,7 @@ async function startRental(id: string, bike: string): Promise<void> {
 await startRental('r-1042', 'b-17');
 
 // A look into the outbox table: the record's own event and ours, waiting for the relay
-const outbox = await recordStores.get().collection('outbox').find({ isConsistent: true });
+const outbox = await recordStores.get().collection(ENTITY_OUTBOX_COLLECTION).find({ isConsistent: true });
 const waiting = outbox.map(({ value: e }) => ({ topic: e['topic'], key: e['key'], revision: e['revision'], seq: e['seq'] }));
 out('waiting', waiting);
 await app.stop(); // hide`,
@@ -402,7 +403,7 @@ await app.stop(); // hide`,
         code: `// src/main.ts
 import { defineNamespace, Field } from '@leyyo/core';
 import { entities, Entity, Repo, type OutboxHandler } from '@leyyo/entity';
-import { EntityOutbox } from '@leyyo/entity/outbox';
+import { ENTITY_OUTBOX_COLLECTION, EntityOutbox } from '@leyyo/entity/outbox';
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
@@ -457,7 +458,7 @@ out('rental.results', rental.results);
 out('sent', sent);
 
 // The end of the run waits in the outbox, written with its last state
-const outbox = await recordStores.get().collection('outbox').find({ isConsistent: true });
+const outbox = await recordStores.get().collection(ENTITY_OUTBOX_COLLECTION).find({ isConsistent: true });
 out('topics', outbox.map((r) => r.value['topic']));
 await app.stop(); // hide`,
       },
@@ -483,7 +484,7 @@ await app.stop(); // hide`,
         code: `// src/billing/billing.handler.ts
 import { ConflictError, defineNamespace, Field } from '@leyyo/core';
 import { entities, Entity, Repo, type OutboxHandler } from '@leyyo/entity';
-import { EntityOutbox } from '@leyyo/entity/outbox';
+import { ENTITY_OUTBOX_COLLECTION, EntityOutbox } from '@leyyo/entity/outbox';
 import { recordStores } from '@leyyo/record';
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -499,7 +500,7 @@ const billing: OutboxHandler = {
     billed.push(topic);
   },
 };
-const outboxEvents = async () => (await recordStores.get().collection('outbox').find({ isConsistent: true })).map((r) => r.value);
+const outboxEvents = async () => (await recordStores.get().collection(ENTITY_OUTBOX_COLLECTION).find({ isConsistent: true })).map((r) => r.value);
 
 ${OUTBOX_APP}
 entities.hook({ lifecycle: {} }, { models: [Trip] }); // billing reads the trips' events
@@ -798,7 +799,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Waiting for the reply of a queued command',
     summary:
-      "A rental charges the card through the payments service’s queue, the next step needs the id of the payment, and a declined card must undo the hold. A command routed to a queue answers only the id of its job (`cqrsCommands.send` resolves when the job is queued), so a step that needs what the handler returned gives `awaitReply` (`SagaReplyWait`: `{ timeoutMs? }`, a whole number of milliseconds from 1, for ever when missing) next to its `run`, never on a `waitFor` step.\n\n**The queue and the wait.** Its command goes through a queue with a reply queue: `cqrsQueue({ queue, reply })` of `@leyyo/cqrs-queue`, whose worker in the other service answers on the reply queue, and `cqrsQueueReplies(queue, handle)` in this service takes the replies on whichever of its pods (see the commands and queries page). The run sends the command once (its retries and its `timeoutMs` bound the sending, as for any step), keeps the job id as the step’s result for now, and is `waiting` for the event `leyyo.cqrs.reply` keyed by that job id (`waitKey`), with no lease, like a `waitFor`; past `timeoutMs` its end is woken by the delayer of `sagas.use`.\n\n**Handing a reply on.** `sagas.reply(reply)` hands a reply on (`SagaReply`: `jobId`, `result?`, `error?` with the `name`, an FQN, and `message`; a `CqrsQueueReply` fits it as it is): `cqrsQueueReplies('payments.replies', (reply) => sagas.reply(reply))`. It finds the run waiting for that job by a query and claims it with its revision, as `sagas.signal` does (it is `sagas.signal('leyyo.cqrs.reply', reply.jobId, reply)`), and answers how many runs went on. A reply with a `result` makes it the step’s result and the run goes on. A reply with an `error` is a refusal of the handler (a 4xx error, a `DeveloperError`), which did nothing: the steps before are undone and the run ends `compensated` with the error’s `name` and `message` as its `error`; the step itself is not undone.\n\n**A reply before the wait.** Replies do not always come on time. Too early: the run writes its wait right after the send, so a worker faster than that write answers before any run waits. Such a reply is kept (since `@leyyo/flow-saga` 2.0.23): `sagas.reply` stores it as a `SagaEarlyReply` (FQN `leyyo.flow.saga.SagaEarlyReply`, its id the job id, in the collection `{collection}_replies` next to the runs, `saga_runs_replies` by default), signals once more, so a run that saved its wait in between takes it at once, and answers 0. A run that saves its wait later reads the kept reply right after that write and goes on without waiting: the step’s result is written and `waitKey` and `waitUntil` are cleared, as on every end of a wait, and only once that write is done is the kept reply removed, so a write that fails loses no reply (since 2.0.24; before, the reply was removed first, and a run that took it kept its `waitKey`). So the handle of `cqrsQueueReplies` never fails on 0: the reply is not lost, and the same reply delivered twice is kept once.\n\n**Dropping kept replies.** A kept reply carries `keptAt` (ISO 8601, filterable); a reply of a job no run will ever wait for (one of another service, a run started again with another id) is dropped by the recovery round once it is older than `SagaSettings.replyKeepMs` (7 days by default; at most `batchSize` a round; still kept a day later), so the collection does not grow for ever. `SagaHost` makes the repository of the kept replies at bootstrap with that of the runs, so `leyyo run entity.schema` plans `saga_runs_replies` too.\n\n**A reply that never comes.** Never: a reply that never comes (a job that failed for good sends none) fails the wait with `SagaWaitTimeoutError` when `timeoutMs` runs out, and here the step is undone too, since its command may have run: its `compensate` gets the job id as the step’s result, so the undo is keyed by what the command carried (`ctx.key`), never by the payment id it never learned.\n\n**The definition check and Temporal.** `sagas.define` refuses an `awaitReply` without `run`, or with a `timeoutMs` that is no whole number from 1, as `leyyo.flow.saga.invalid-step` (`Invalid awaitReply in a step of the saga ...`). On Temporal the same steps wait the same way, with `temporalSagas.reply` (see the same sagas on Temporal).",
+      "A rental charges the card through the payments service’s queue, the next step needs the id of the payment, and a declined card must undo the hold. A command routed to a queue answers only the id of its job (`cqrsCommands.send` resolves when the job is queued), so a step that needs what the handler returned gives `awaitReply` (`SagaReplyWait`: `{ timeoutMs? }`, a whole number of milliseconds from 1, for ever when missing) next to its `run`, never on a `waitFor` step.\n\n**The queue and the wait.** Its command goes through a queue with a reply queue: `cqrsQueue({ queue, reply })` of `@leyyo/cqrs-queue`, whose worker in the other service answers on the reply queue, and `cqrsQueueReplies(queue, handle)` in this service takes the replies on whichever of its pods (see the commands and queries page). The run sends the command once (its retries and its `timeoutMs` bound the sending, as for any step), keeps the job id as the step’s result for now, and is `waiting` for the event `leyyo.cqrs.reply` keyed by that job id (`waitKey`), with no lease, like a `waitFor`; past `timeoutMs` its end is woken by the delayer of `sagas.use`.\n\n**Handing a reply on.** `sagas.reply(reply)` hands a reply on (`SagaReply`: `jobId`, `result?`, `error?` with the `name`, an FQN, and `message`; a `CqrsQueueReply` fits it as it is): `cqrsQueueReplies('payments.replies', (reply) => sagas.reply(reply))`. It finds the run waiting for that job by a query and claims it with its revision, as `sagas.signal` does (it is `sagas.signal('leyyo.cqrs.reply', reply.jobId, reply)`), and answers how many runs went on. A reply with a `result` makes it the step’s result and the run goes on. A reply with an `error` is a refusal of the handler (a 4xx error, a `DeveloperError`), which did nothing: the steps before are undone and the run ends `compensated` with the error’s `name` and `message` as its `error`; the step itself is not undone.\n\n**A reply before the wait.** Replies do not always come on time. Too early: the run writes its wait right after the send, so a worker faster than that write answers before any run waits. Such a reply is kept (since `@leyyo/flow-saga` 2.0.23): `sagas.reply` stores it as a `SagaEarlyReply` (FQN `leyyo.flow.saga.SagaEarlyReply`, its id the job id, in the collection `{collection}_replies` next to the runs, `leyyo_saga_runs_replies` by default), signals once more, so a run that saved its wait in between takes it at once, and answers 0. A run that saves its wait later reads the kept reply right after that write and goes on without waiting: the step’s result is written and `waitKey` and `waitUntil` are cleared, as on every end of a wait, and only once that write is done is the kept reply removed, so a write that fails loses no reply (since 2.0.24; before, the reply was removed first, and a run that took it kept its `waitKey`). So the handle of `cqrsQueueReplies` never fails on 0: the reply is not lost, and the same reply delivered twice is kept once.\n\n**Dropping kept replies.** A kept reply carries `keptAt` (ISO 8601, filterable); a reply of a job no run will ever wait for (one of another service, a run started again with another id) is dropped by the recovery round once it is older than `SagaSettings.replyKeepMs` (7 days by default; at most `batchSize` a round; still kept a day later), so the collection does not grow for ever. `SagaHost` makes the repository of the kept replies at bootstrap with that of the runs, so `leyyo run entity.schema` plans `leyyo_saga_runs_replies` too.\n\n**A reply that never comes.** Never: a reply that never comes (a job that failed for good sends none) fails the wait with `SagaWaitTimeoutError` when `timeoutMs` runs out, and here the step is undone too, since its command may have run: its `compensate` gets the job id as the step’s result, so the undo is keyed by what the command carried (`ctx.key`), never by the payment id it never learned.\n\n**The definition check and Temporal.** `sagas.define` refuses an `awaitReply` without `run`, or with a `timeoutMs` that is no whole number from 1, as `leyyo.flow.saga.invalid-step` (`Invalid awaitReply in a step of the saga ...`). On Temporal the same steps wait the same way, with `temporalSagas.reply` (see the same sagas on Temporal).",
     examples: [
       {
         id: 'saga-replies',
@@ -837,7 +838,7 @@ await app.stop(); // hide`,
 ${queueImportsOf('RecordStoreHost, recordStores')}
 
 ${queueOf('RentByCardLate')}
-const keptReplies = async () => (await recordStores.get().collection('saga_runs_replies').find({ isConsistent: true })).map((r) => r.value['id']); // hide
+const keptReplies = async () => (await recordStores.get().collection('leyyo_saga_runs_replies').find({ isConsistent: true })).map((r) => r.value['id']); // hide
 
 // Too early: the payments worker answers before the run saved its wait; the reply is kept for it
 isWorkerFast = true; // hide
@@ -965,7 +966,7 @@ ${commandsOf('StartBooking')}
 
 ${SAGA_APP}
 
-// What the pod that died left in saga_runs
+// What the pod that died left in leyyo_saga_runs
 await sagas.runs.insert({
   id: 'rental-r-77',
   saga: 'velo.rental.StartBooking',
@@ -1273,7 +1274,7 @@ npx vitest run                                         the suite is skipped`,
     level: 'extend',
     label: 'The packages',
     summary:
-      '`@leyyo/entity` holds the outbox of the repositories: its setup `EntityOutbox` (the subpath `@leyyo/entity/outbox`), the event types (`OutboxEvent`, `RecordOutboxEvent`, `EntityEventData`), on every record store with transactions (the document stores, SQL, the memory store of its tests). `@leyyo/outbox` holds the relay that sends it, `OutboxSettings`, `outboxes` and `OutboxHost`, which starts the relays with the application. `@leyyo/flow-saga` holds `sagas.define`, the driver, the run entity `leyyo.flow.saga.SagaRun`, `SagaSettings` and `SagaHost` (the repository of the runs at bootstrap); it needs `@leyyo/cqrs` for the commands, `@leyyo/entity` for the runs, `@leyyo/flow` for the recovery (`FlowHost`, `flowRecoveries`, `FlowSettings`) and `@leyyo/util-retry` for the waits between tries (all peers). It lives in leyyo/flow-mono next to the state machines of `@leyyo/flow-fsm`; it was `@leyyo/saga` until 2026-11-25, with the same API and its FQNs, developer error keys and text keys under `leyyo.saga.` instead of `leyyo.flow.saga.`. The flow engine of `@leyyo/flow-engine` lives there too: the sagas share `@leyyo/flow` with it, one recovery host for both kinds of run and one delayer contract for their waits and deadlines (`sagas.use({ delayer })`, `delayedDelayer` of `@leyyo/flow-entity` in production); each keeps its own run record and model. `sagas.configure({ store, collection, outboxCollection })` before the start moves the runs to another store or collection (`main`, `saga_runs`, `outbox` by default). `@leyyo/flow-saga-temporal` (0.1.6, since 2026-11-26; skip 0.1.3, which does not load from its build) runs the same sagas on Temporal; it needs `@leyyo/core`, `@leyyo/cqrs`, `@leyyo/flow-saga` 2.0.22 or later (the first that types `awaitReply`; the peer range says so since 0.1.6, 0.1.5 declared 2.0.21, the first with `sagaMetrics` public, and 0.1.4 2.0.19) and `@temporalio/activity`, `client`, `common`, `proto`, `worker` and `workflow` 1.27 or later, all peers (see the same sagas on Temporal).',
+      '`@leyyo/entity` holds the outbox of the repositories: its setup `EntityOutbox` (the subpath `@leyyo/entity/outbox`), the event types (`OutboxEvent`, `RecordOutboxEvent`, `EntityEventData`), on every record store with transactions (the document stores, SQL, the memory store of its tests). `@leyyo/outbox` holds the relay that sends it, `OutboxSettings`, `outboxes` and `OutboxHost`, which starts the relays with the application. `@leyyo/flow-saga` holds `sagas.define`, the driver, the run entity `leyyo.flow.saga.SagaRun`, `SagaSettings` and `SagaHost` (the repository of the runs at bootstrap); it needs `@leyyo/cqrs` for the commands, `@leyyo/entity` for the runs, `@leyyo/flow` for the recovery (`FlowHost`, `flowRecoveries`, `FlowSettings`) and `@leyyo/util-retry` for the waits between tries (all peers). It lives in leyyo/flow-mono next to the state machines of `@leyyo/flow-fsm`; it was `@leyyo/saga` until 2026-11-25, with the same API and its FQNs, developer error keys and text keys under `leyyo.saga.` instead of `leyyo.flow.saga.`. The flow engine of `@leyyo/flow-engine` lives there too: the sagas share `@leyyo/flow` with it, one recovery host for both kinds of run and one delayer contract for their waits and deadlines (`sagas.use({ delayer })`, `delayedDelayer` of `@leyyo/flow-entity` in production); each keeps its own run record and model. `sagas.configure({ store, collection, outboxCollection })` before the start moves the runs to another store or collection (`main`, `leyyo_saga_runs`, `leyyo_broker_outbox` (`ENTITY_OUTBOX_COLLECTION` of `@leyyo/entity/outbox`) by default). `@leyyo/flow-saga-temporal` (0.1.6, since 2026-11-26; skip 0.1.3, which does not load from its build) runs the same sagas on Temporal; it needs `@leyyo/core`, `@leyyo/cqrs`, `@leyyo/flow-saga` 2.0.22 or later (the first that types `awaitReply`; the peer range says so since 0.1.6, 0.1.5 declared 2.0.21, the first with `sagaMetrics` public, and 0.1.4 2.0.19) and `@temporalio/activity`, `client`, `common`, `proto`, `worker` and `workflow` 1.27 or later, all peers (see the same sagas on Temporal).',
     examples: [],
   },
 ];
@@ -1382,11 +1383,11 @@ export const SAGA_MEMBERS: readonly { name: string; does: string }[] = [
   },
   {
     name: 'SagaRun',
-    does: 'the entity of the runs, FQN `leyyo.flow.saga.SagaRun`, collection `saga_runs` of the store `main` by default',
+    does: 'the entity of the runs, FQN `leyyo.flow.saga.SagaRun`, collection `leyyo_saga_runs` of the store `main` by default',
   },
   {
     name: 'SagaEarlyReply',
-    does: 'the entity of a reply that came before its run waited for it, FQN `leyyo.flow.saga.SagaEarlyReply` (`id` the job id, `reply`), in the collection `{collection}_replies` (`saga_runs_replies` by default) of the runs’ store; kept by `sagas.reply` with `keptAt` (ISO 8601, filterable), dropped once the run that saved its wait wrote it as its step’s result, or by the recovery after `SagaSettings.replyKeepMs`. Since 2.0.23; `keptAt` and the expiry since 2.0.24',
+    does: 'the entity of a reply that came before its run waited for it, FQN `leyyo.flow.saga.SagaEarlyReply` (`id` the job id, `reply`), in the collection `{collection}_replies` (`leyyo_saga_runs_replies` by default) of the runs’ store; kept by `sagas.reply` with `keptAt` (ISO 8601, filterable), dropped once the run that saved its wait wrote it as its step’s result, or by the recovery after `SagaSettings.replyKeepMs`. Since 2.0.23; `keptAt` and the expiry since 2.0.24',
   },
   {
     name: 'SagaRunError',
@@ -1398,7 +1399,7 @@ export const SAGA_MEMBERS: readonly { name: string; does: string }[] = [
   },
   {
     name: 'SagaStorage',
-    does: '`{ store?, collection?, outboxCollection? }` of `sagas.configure`: `main`, `saga_runs`, `outbox` by default',
+    does: '`{ store?, collection?, outboxCollection? }` of `sagas.configure`: `main`, `leyyo_saga_runs`, `leyyo_broker_outbox` (`ENTITY_OUTBOX_COLLECTION` of `@leyyo/entity/outbox`) by default',
   },
   {
     name: 'SagaSettings',
