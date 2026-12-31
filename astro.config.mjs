@@ -268,6 +268,7 @@ export default defineConfig({
             { label: 'E-mail', link: '/email/' },
             { label: 'Mail classes', link: '/mail-classes/' },
             { label: 'SMS', link: '/sms/' },
+            { label: 'Chat', link: '/chat/' },
             { label: 'Payments', link: '/payments/' },
             { label: 'Billing', link: '/billing/' },
             { label: 'LLMs', link: '/llm/' },

@@ -4666,6 +4666,39 @@
       ]
     },
     {
+      "repo": "chat-mono",
+      "intro": "The reasons behind features, written down when they were decided. One section per feature: the\nsituation, what Leyyo offers, what it brings.",
+      "cases": [
+        {
+          "id": null,
+          "slug": "one-line-for-a-one-time-code-whatever-the-application-2027-01-01",
+          "title": "One line for a one-time code, whatever the application (2027-01-01)",
+          "isPlanned": false,
+          "line": 6,
+          "body": "**Situation.** Velo, a bike rental, signs its customers in with a code. In one country they read\nWhatsApp, in another Telegram; its own staff sits in Slack. WhatsApp takes a code only in an approved\nauthentication template, Telegram has a paid service for codes, and Slack has nothing for them.\n\n**What Leyyo offers.** A `code` as a content of its own:\n\n```ts\nawait chat.send({ to, code: { value: '482913', validityMs: 300_000 } });\n```\n\nWhatsApp gets its template, Telegram Gateway its call, and Slack a text with the code, its validity\nand the warning not to share it, in the language of the caller.\n\n**What it brings.** The sign-in does not know the application the code goes to; a new one is a new\nconnection. The words are texts, translated without code.",
+          "labels": []
+        },
+        {
+          "id": null,
+          "slug": "a-provider-that-cannot-show-a-picture-says-so-2027-01-01",
+          "title": "A provider that cannot show a picture says so (2027-01-01)",
+          "isPlanned": false,
+          "line": 24,
+          "body": "**Situation.** Velo sends the photo of the bike with \"it is ready\". One of its connections cannot\nsend images, and nobody notices for weeks that those customers get only the text.\n\n**What Leyyo offers.** `features` of a connection, and a refusal before the call\n(`ChatInvalidError`, `field: 'media'`) for what it does not list.\n\n**What it brings.** The gap shows in the first test, not at a customer; code that serves several\napplications asks `features` and decides.",
+          "labels": []
+        },
+        {
+          "id": null,
+          "slug": "alerts-to-a-channel-without-a-bot-2027-01-01",
+          "title": "Alerts to a channel without a bot (2027-01-01)",
+          "isPlanned": false,
+          "line": 35,
+          "body": "**Situation.** The team wants the failed imports in its Teams channel. The address of a Teams webhook\nis all it takes to post there, and it easily ends up in a log.\n\n**What Leyyo offers.** The addresses live in the config under names (`ops`), marked secret; the code\nsends to the name, and no error carries the address.\n\n**What it brings.** The secret has one place, and the code reads as what it means.",
+          "labels": []
+        }
+      ]
+    },
+    {
       "repo": "cli-mono",
       "intro": "The reasons behind features, written down when they were decided, so the examples, the tutorials\nand the getting-started guide (Phase 6 of leyyo/common-mono's `todo.md`) can tell the story behind\neach API. One section per feature: the situation, what NestJS does, what Leyyo offers, what it\nbrings, and why it is shaped this way.",
       "cases": [

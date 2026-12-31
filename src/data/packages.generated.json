@@ -829,6 +829,126 @@
       ]
     },
     {
+      "repo": "chat-mono",
+      "description": "Chat senders of the Leyyo platform for Node.js: WhatsApp, Telegram, Slack, Microsoft Teams and Discord, as named connections in the DI layer",
+      "packages": [
+        {
+          "name": "@leyyo/chat",
+          "description": "Chat messages of the Leyyo platform for Node.js: named connections to messaging applications in the DI layer, texts, templates, media, link buttons and one-time codes, results per recipient, delivery reports, errors as classes, a memory driver for tests",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "chat",
+            "messaging",
+            "notifications",
+            "otp",
+            "slack",
+            "telegram",
+            "whatsapp"
+          ]
+        },
+        {
+          "name": "@leyyo/chat-discord",
+          "description": "Discord driver of @leyyo/chat over HttpClient of @leyyo/http, without an SDK: the API of Discord, through a bot or a webhook: texts, images and link buttons to channels and users",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "chat",
+            "discord",
+            "discord-bot",
+            "messaging"
+          ]
+        },
+        {
+          "name": "@leyyo/chat-http",
+          "description": "Delivery reports of @leyyo/chat over HTTP: a route decorator that checks the signature of the provider and hands the reports to the handler",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "chat",
+            "delivery-report",
+            "messaging",
+            "webhook"
+          ]
+        },
+        {
+          "name": "@leyyo/chat-slack",
+          "description": "Slack driver of @leyyo/chat over HttpClient of @leyyo/http, without an SDK: the Web API of Slack: texts, images and link buttons to channels and users",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "chat",
+            "messaging",
+            "slack",
+            "slack-bot"
+          ]
+        },
+        {
+          "name": "@leyyo/chat-teams",
+          "description": "Microsoft Teams driver of @leyyo/chat over HttpClient of @leyyo/http, without an SDK: the Workflows webhooks of Microsoft Teams: texts, images and link buttons as Adaptive Cards",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "adaptive-cards",
+            "chat",
+            "messaging",
+            "microsoft-teams",
+            "teams"
+          ]
+        },
+        {
+          "name": "@leyyo/chat-telegram",
+          "description": "Telegram driver of @leyyo/chat over HttpClient of @leyyo/http, without an SDK: the Bot API of Telegram: texts, media and link buttons to users, groups and channels, one-time codes as a text with a copy button",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "chat",
+            "messaging",
+            "telegram",
+            "telegram-bot"
+          ]
+        },
+        {
+          "name": "@leyyo/chat-telegram-gateway",
+          "description": "Telegram Gateway driver of @leyyo/chat over HttpClient of @leyyo/http, without an SDK: the Gateway API of Telegram: one-time codes to phone numbers, with delivery reports",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "chat",
+            "messaging",
+            "otp",
+            "telegram",
+            "telegram-gateway"
+          ]
+        },
+        {
+          "name": "@leyyo/chat-testing",
+          "description": "The shared suite of the chat drivers of @leyyo/chat: the same tests against a fake API of every provider",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "chat",
+            "messaging",
+            "testing",
+            "vitest"
+          ]
+        },
+        {
+          "name": "@leyyo/chat-whatsapp",
+          "description": "WhatsApp driver of @leyyo/chat over HttpClient of @leyyo/http, without an SDK: the Cloud API of WhatsApp Business: texts, approved templates, media, a link button, one-time codes through an authentication template and delivery reports",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "chat",
+            "messaging",
+            "otp",
+            "whatsapp",
+            "whatsapp-business"
+          ]
+        }
+      ]
+    },
+    {
       "repo": "cli-mono",
       "description": "The leyyo command line for Node.js: status, pull, check and cascade publish over the leyyo monorepos",
       "packages": [

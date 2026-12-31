@@ -1,0 +1,111 @@
+---
+/**
+ * The chat page: messages to people and channels on messaging applications through `@leyyo/chat`
+ * and its drivers. The sections and the quoted examples are in `src/data/chat.curated.ts`;
+ * nothing on the page is run, since no driver has sent a message on a real account yet.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import { CHAT_DRIVERS, CHAT_SECTIONS } from '../data/chat.curated';
+
+const line = lineTool.current;
+const inline = (text: string) => partsOf(text);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Chat',
+    description: `How a ${line.label} service sends messages on WhatsApp, Telegram, Slack, Microsoft Teams and Discord through one area and its drivers: texts, templates, media, link buttons and one-time codes, what each provider takes, results per recipient, errors by what they mean and signed delivery reports. Experimental: not tried on real accounts yet.`,
+  }}
+  headings={partHeadings(CHAT_SECTIONS)}
+>
+  <p>
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They are quoted from the READMEs of leyyo/chat-mono and not run here.
+  </p>
+  <p class="ly-warn">
+    <strong>Experimental.</strong> Every package of chat-mono is experimental (0.1). Every driver
+    has run against a fake of its provider; none has sent a message on a real account yet.
+  </p>
+
+  <PartedSections sections={CHAT_SECTIONS} outputs={{}} page="chat" natural>
+    <p>
+      <code>@leyyo/chat</code> is the base every chat driver shares: the setup, the lifecycle, the
+      pool of named connections, the checks of a message, the call limit, the health check, the
+      metrics and the errors. A driver only delivers, so a sign-in or a notifier never names the
+      application its message goes to. It is a repository of its own beside the SMS and e-mail
+      senders: the shape of a connection is theirs, the message is not (media, buttons, templates,
+      recipients that are no phone numbers).
+    </p>
+    <h3 id="the-drivers">The drivers</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>
+              <code>to</code>
+            </th>
+            <th>Contents</th>
+            <th>One-time code</th>
+            <th>Reports</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CHAT_DRIVERS.map((d) => (
+            <tr>
+              <td>
+                <a href={`/packages/#chat-mono`}>
+                  <code>{d.pkg}</code>
+                </a>
+                <br />
+                <code>{d.cls}</code>
+              </td>
+              <td>{inline(d.to).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{d.contents}</td>
+              <td>{d.code}</td>
+              <td>{d.reports}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Left out: receiving messages, threads, edits and deletions, reactions, silent messages,
+      uploads of files (media go by address) and Slack’s incoming webhooks; <code>native</code> is
+      the client for them.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    The names of the providers are trademarks of their owners; leyyo is not affiliated with them.
+    NestJS is a project of its own authors.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-warn {
+    border-left: 3px solid var(--sl-color-orange);
+    padding-left: 0.75rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

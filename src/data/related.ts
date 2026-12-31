@@ -50,6 +50,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/email/': 'E-mail',
   '/mail-classes/': 'Mail classes',
   '/sms/': 'SMS',
+  '/chat/': 'Chat',
   '/payments/': 'Payments',
   '/billing/': 'Billing',
   '/cloud/': 'Cloud credentials',
@@ -2364,6 +2365,32 @@ export const RELATIONS: readonly Relation[] = [
     a: '/sms/#send',
     b: '/email/#send',
     about: 'the same shape of area, another channel',
+  },
+  {
+    a: '/chat/#send',
+    b: '/sms/#send',
+    about: 'the same shape of area, messages on messaging applications instead of SMS',
+  },
+  {
+    a: '/chat/#send',
+    b: '/email/#send',
+    about: 'the same shape of area, messages on messaging applications instead of e-mail',
+  },
+  {
+    a: '/chat/#codes',
+    b: '/sms/#verify',
+    about:
+      'one-time codes: as a content of their own on chat, through the verification APIs by SMS',
+  },
+  {
+    a: '/chat/#reports',
+    b: '/sms/#reports',
+    about: 'delivery reports signed by the provider and checked before the handler',
+  },
+  {
+    a: '/chat/#testing',
+    b: '/sms/#notifications',
+    about: 'a channel of the notifications of `@leyyo/entity`',
   },
   {
     a: '/sms/#errors',

@@ -77,6 +77,12 @@
       "updated": "2026-12-02",
       "at": 1796236714
     },
+    "/chat/": {
+      "title": "Chat",
+      "published": "2027-01-01",
+      "updated": "2027-01-01",
+      "at": 1798760440
+    },
     "/chunked-uploads/": {
       "title": "Chunked uploads",
       "published": "2026-11-27",
@@ -242,8 +248,8 @@
     "/email/": {
       "title": "E-mail",
       "published": "2026-11-22",
-      "updated": "2026-11-27",
-      "at": 1795787756
+      "updated": "2027-01-01",
+      "at": 1798760440
     },
     "/entity/": {
       "title": "Entities",
@@ -818,14 +824,14 @@
     "/package-status/": {
       "title": "Package status",
       "published": "2026-11-25",
-      "updated": "2026-12-28",
-      "at": 1798475811
+      "updated": "2027-01-01",
+      "at": 1798760440
     },
     "/packages/": {
       "title": "Packages",
       "published": "2026-11-22",
-      "updated": "2026-12-28",
-      "at": 1798455803
+      "updated": "2027-01-01",
+      "at": 1798760440
     },
     "/payments/": {
       "title": "Payments",
@@ -860,8 +866,8 @@
     "/pros-and-cons/": {
       "title": "Advantages and disadvantages",
       "published": "2026-11-27",
-      "updated": "2026-12-26",
-      "at": 1798304240
+      "updated": "2027-01-01",
+      "at": 1798760440
     },
     "/providers/": {
       "title": "Providers and connections",
@@ -992,8 +998,8 @@
     "/stereotype-catalog/": {
       "title": "Stereotype catalog",
       "published": "2026-11-25",
-      "updated": "2026-12-28",
-      "at": 1798455803
+      "updated": "2027-01-01",
+      "at": 1798760440
     },
     "/stereotypes/": {
       "title": "Stereotypes and FQNs",

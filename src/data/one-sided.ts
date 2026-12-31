@@ -33,7 +33,7 @@ const COVERED: Readonly<Record<string, string>> = {
   migrations:
     'The migrations of TypeORM or MikroORM when that ORM is used, or Flyway or Liquibase beside the service. Each covers its own database; none covers the document stores as well.',
   credentials:
-    '`@nestjs/mail` for e-mail. SMS, payments and one set of cloud credentials for every driver are the application’s own work.',
+    '`@nestjs/mail` for e-mail. SMS, chat messages, payments and one set of cloud credentials for every driver are the application’s own work.',
 };
 
 /** Not a feature NestJS lacks but the other face of its modules, which stand on the NestJS side. */

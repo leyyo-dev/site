@@ -181,6 +181,17 @@
         "carry-credential": { "n": 7 }
       }
     },
+    "chat": {
+      "next": 7,
+      "examples": {
+        "chat-send": { "n": 1 },
+        "chat-features": { "n": 2 },
+        "chat-codes": { "n": 3 },
+        "chat-reports": { "n": 4 },
+        "chat-teams": { "n": 5 },
+        "chat-memory": { "n": 6 }
+      }
+    },
     "chunked": {
       "next": 14,
       "examples": {

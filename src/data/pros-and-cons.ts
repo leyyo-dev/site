@@ -732,8 +732,8 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
       },
       {
         id: 'credentials',
-        title: 'Cloud credentials in one config; named e-mail, SMS and payment connections',
-        text: 'One config and resolver per cloud serves every driver that calls it, and e-mail, SMS and payments use named connections whose requests are checked before anything is sent.',
+        title: 'Cloud credentials in one config; named e-mail, SMS, chat and payment connections',
+        text: 'One config and resolver per cloud serves every driver that calls it, and e-mail, SMS, chat messages (experimental) and payments use named connections whose requests are checked before anything is sent.',
         nest: NONE,
         href: '/cloud/#fields',
       },
